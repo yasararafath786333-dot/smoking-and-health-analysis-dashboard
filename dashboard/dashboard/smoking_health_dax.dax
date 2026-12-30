@@ -1,0 +1,88 @@
+// Source Table: 'Smoking_Health_Analysis' | Measures Table: '_Measures'
+
+Age Group =
+SWITCH(
+    TRUE(),
+    'Smoking_Health_Analysis'[Age] <= 29, "18-29",
+    'Smoking_Health_Analysis'[Age] <= 44, "30-44",
+    'Smoking_Health_Analysis'[Age] <= 59, "45-59",
+    "60+"
+)
+
+Age Group Sort =
+SWITCH(
+    'Smoking_Health_Analysis'[Age Group],
+    "18-29", 1,
+    "30-44", 2,
+    "45-59", 3,
+    4
+)
+
+BP Risk Category =
+SWITCH(
+    TRUE(),
+    'Smoking_Health_Analysis'[Systolic_BP_mmHg] >= 130
+        || 'Smoking_Health_Analysis'[Diastolic_BP_mmHg] >= 80, "High",
+    'Smoking_Health_Analysis'[Systolic_BP_mmHg] >= 120
+        && 'Smoking_Health_Analysis'[Diastolic_BP_mmHg] < 80, "Elevated",
+    "Lower Range"
+)
+
+BP Risk Sort =
+SWITCH(
+    'Smoking_Health_Analysis'[BP Risk Category],
+    "Lower Range", 1,
+    "Elevated", 2,
+    3
+)
+
+Pack Years =
+DIVIDE('Smoking_Health_Analysis'[Cigarettes_Per_Day], 20, 0)
+    * 'Smoking_Health_Analysis'[Years_Smoking]
+
+Exposure Band =
+SWITCH(
+    TRUE(),
+    'Smoking_Health_Analysis'[Smoking_Status] = "Never Smoked", "Never Smoked",
+    'Smoking_Health_Analysis'[Smoking_Status] = "Former Smoker", "Former (N/A)",
+    'Smoking_Health_Analysis'[Pack Years] < 10, "Low (<10 PY)",
+    'Smoking_Health_Analysis'[Pack Years] < 20, "Mod (10-19.9)",
+    'Smoking_Health_Analysis'[Pack Years] < 40, "Heavy (20-39.9)",
+    "Very Heavy (40+)"
+)
+
+Exposure Band Sort =
+SWITCH(
+    'Smoking_Health_Analysis'[Exposure Band],
+    "Never Smoked", 1,
+    "Former (N/A)", 2,
+    "Low (<10 PY)", 3,
+    "Mod (10-19.9)", 4,
+    "Heavy (20-39.9)", 5,
+    6
+)
+
+Condition Status =
+IF(
+    'Smoking_Health_Analysis'[Health_Condition] = "No Diagnosed Condition",
+    "No Diagnosed Condition",
+    "Recorded Condition"
+)
+
+BP Anomaly Flag =
+IF(
+    'Smoking_Health_Analysis'[Diastolic_BP_mmHg] >= 'Smoking_Health_Analysis'[Systolic_BP_mmHg],
+    "Check (Dia >= Sys)",
+    "Valid"
+)
+
+Total Patients = DISTINCTCOUNT('Smoking_Health_Analysis'[Patient_ID])
+Current Smokers = CALCULATE([Total Patients], 'Smoking_Health_Analysis'[Smoking_Status] = "Current Smoker")
+Patients with Recorded Organ = CALCULATE([Total Patients], 'Smoking_Health_Analysis'[Diagnosed_Organ] <> "No Recorded Organ Condition")
+Patients with Recorded Condition = CALCULATE([Total Patients], 'Smoking_Health_Analysis'[Health_Condition] <> "No Diagnosed Condition")
+Avg Cigarettes per Day = AVERAGE('Smoking_Health_Analysis'[Cigarettes_Per_Day])
+Avg Cigarettes (Current Smokers) = CALCULATE(AVERAGE('Smoking_Health_Analysis'[Cigarettes_Per_Day]), 'Smoking_Health_Analysis'[Smoking_Status] = "Current Smoker")
+Avg Total Cholesterol = AVERAGE('Smoking_Health_Analysis'[Total_Cholesterol_mg_dL])
+Avg Systolic BP = AVERAGE('Smoking_Health_Analysis'[Systolic_BP_mmHg])
+Recorded Condition % = DIVIDE([Patients with Recorded Condition], [Total Patients], 0)
+BP Anomaly Count = CALCULATE([Total Patients], 'Smoking_Health_Analysis'[BP Anomaly Flag] = "Check (Dia >= Sys)")
