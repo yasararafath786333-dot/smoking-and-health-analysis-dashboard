@@ -1,0 +1,22 @@
+{
+  "name": "Sapphire IQ Healthcare Clinical",
+  "dataColors": [
+    "#0F2942",
+    "#0D9488",
+    "#D97706",
+    "#DC2626",
+    "#0284C7",
+    "#64748B",
+    "#14B8A6",
+    "#7C3AED"
+  ],
+  "background": "#F2F6FA",
+  "foreground": "#0F172A",
+  "tableAccent": "#0D9488",
+  "good": "#0D9488",
+  "neutral": "#D97706",
+  "bad": "#DC2626",
+  "maximum": "#0F2942",
+  "center": "#38BDF8",
+  "minimum": "#E0F2FE"
+}
